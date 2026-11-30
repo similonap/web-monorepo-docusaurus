@@ -219,6 +219,55 @@ Je hebt ook nog de volgende methodes beschikbaar op het router object:
 - `forward()`: Navigeert vooruit naar de volgende pagina in de geschiedenis.
 - `refresh()`: Vernieuwt de huidige pagina: de server components worden opnieuw gerenderd en hun data wordt opnieuw opgehaald. De state van client componenten blijft behouden. Data die je zelf gecachet hebt met `"use cache"` blijft wel in de cache (zie [Extra: data cachen](./cache-components.md)).
 
+### Typed routes
+
+Een typfout in een link merk je standaard pas wanneer je erop klikt en een 404-pagina krijgt. Next.js kan je links ook statisch typeren. TypeScript controleert dan of de `href` van een `Link` naar een route verwijst die echt bestaat. Hetzelfde geldt voor de methodes `push`, `replace` en `prefetch` van `useRouter`.
+
+Je zet dit aan met de optie `typedRoutes` in `next.config.ts`:
+
+```typescript title="next.config.ts"
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  typedRoutes: true,
+};
+
+export default nextConfig;
+```
+
+Next.js genereert dan in `.next/types` een overzicht van alle routes in je applicatie. Dat gebeurt bij `npm run dev` en `npm run build`. Je editor gebruikt dat overzicht om ongeldige links aan te duiden:
+
+```typescript
+<Link href="/about">About</Link>         // ok
+<Link href="/products/3">Product</Link>  // ok, past op app/products/[id]/page.tsx
+<Link href="/abuot">About</Link>         // fout: Type '"/abuot"' is not assignable ... Did you mean '"/about"'?
+
+router.push("/dashbord");                // fout: de route /dashbord bestaat niet
+```
+
+Een build met een ongeldige link faalt, dus een typfout geraakt nooit online. Externe URL's (`https://...`) en links met een query string of hash (`/about?q=test`, `/about#team`) blijven gewoon werken.
+
+Template literals worden ook gecontroleerd. `` `/products/${product.id}` `` is in orde, omdat het past op de dynamische route `app/products/[id]`. Bij `` `/${slug}` `` kan TypeScript niet weten naar welke route die link verwijst, en krijg je een fout. Ben je zeker dat de link klopt, dan kan je hem casten naar het type `Route`:
+
+```typescript
+import type { Route } from "next";
+
+<Link href={`/${slug}` as Route}>Pagina</Link>
+```
+
+Opgelet: een `href` die als gewone `string` binnenkomt, wordt ook geweigerd. Met `typedRoutes` geeft de `NavLink` van hierboven de fout `Type 'string' is not assignable to type 'UrlObject | RouteImpl<string>'`. Gebruik daarom het type `Route` in de props:
+
+```typescript title="components/NavBar.tsx"
+import type { Route } from "next";
+
+interface NavLinkProps {
+  href: Route;
+  label: string;
+}
+```
+
+Nu controleert TypeScript ook de links die je aan `NavLink` meegeeft: `<NavLink href="/abuot" label="About" />` geeft de fout `Type '"/abuot"' is not assignable to type 'Route'. Did you mean '"/about"'?`.
+
 
 ### Dynamische routes
 
