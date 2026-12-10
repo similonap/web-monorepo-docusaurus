@@ -426,10 +426,12 @@ De `getCurrentUser` functie zetten we in een apart bestand `lib/auth.ts`, **zond
 
 ```typescript
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import jwt from "jsonwebtoken";
 import { User } from "@/types";
 
 export const getCurrentUser = async (): Promise<User> => {
+    await connection();
     const cookieStore = await cookies();
     const jwtCookie = cookieStore.get("jwt");
 
