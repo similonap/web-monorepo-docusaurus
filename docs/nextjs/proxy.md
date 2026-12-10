@@ -146,6 +146,38 @@ export function register() {
 }
 ```
 
+## Validatie van e-mail en wachtwoord
+
+Voor we in de database gaan zoeken, controleren we of de gebruiker wel iets zinnigs heeft ingevuld. Daarvoor maken we een bestand `utils/validation.ts` met twee eenvoudige functies. Elke functie geeft een array van foutmeldingen terug. Is die array leeg, dan is de invoer in orde.
+
+```typescript
+export const validateEmail = (email: string): string[] => {
+    let errors: string[] = [];
+
+    if (email === "") {
+        errors.push("Email is required");
+    } else if (!email.includes("@")) {
+        errors.push("Email must contain an @");
+    }
+
+    return errors;
+}
+
+export const validatePassword = (password: string): string[] => {
+    let errors: string[] = [];
+
+    if (password === "") {
+        errors.push("Password is required");
+    } else if (password.length < 8) {
+        errors.push("Password must be at least 8 characters long");
+    }
+
+    return errors;
+}
+```
+
+Omdat we een array teruggeven, kan je later makkelijk extra regels toevoegen (bv. "het wachtwoord moet een cijfer bevatten") zonder de rest van je code aan te passen.
+
 ## Login Action aanmaken
 
 We maken een bestand `actions/authActions.ts` aan om de login actie te verwerken. Hier is een voorbeeld van hoe je dit kunt implementeren:
